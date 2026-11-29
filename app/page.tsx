@@ -1,3 +1,4 @@
+import { CastingTeaser } from "./casting-content";
 import { ContactForm } from "./contact-form";
 import { Header, Footer } from "./navigation";
 import { upcoming } from "@/lib/katya-server";
@@ -37,6 +38,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             </div>
           </div>
         </section>
+
+        <CastingTeaser />
 
         <section className="about wrap" id="about">
           <figure className="about-photo"><img src={photos.portrait} alt="Портрет Кати Абдуловой" loading="lazy" /></figure>

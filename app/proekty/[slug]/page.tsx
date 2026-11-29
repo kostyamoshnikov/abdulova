@@ -22,6 +22,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       {project.image && <figure><img src={project.image} alt={project.imageAlt} /></figure>}
       <div className="case-actions">
         <a className="button" href={project.link}>Подробнее о проекте</a>
+        {slug === "iov" && <a className="outline-link" href="/kasting-iov">Открытый кастинг</a>}
         <a className="text-link" href="/#contact">Предложить сотрудничество</a>
       </div>
     </main>

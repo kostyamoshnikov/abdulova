@@ -234,8 +234,6 @@ form .button { justify-self: start; }
 .form-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; }
 .form-note, .form-success p { margin-top: .6rem; }
 .form-success { border: 1px solid var(--line); padding: 1.2rem; }
-.footer { display: flex; flex-wrap: wrap; gap: .9rem 2rem; align-items: center; padding-block: 1.5rem; font-size: .88rem; }
-.footer .wordmark { margin-right: auto; font-size: 1rem; }
 .case-page { max-width: 60rem; padding-block: 2rem 4rem; }
 .case-page .eyebrow { margin-top: 1.2rem; }
 .case-page h1, .admin-shell h1 {
@@ -329,7 +327,7 @@ form .button { justify-self: start; }
   }
   .project-grid { grid-template-columns: 1fr; }
   .project-image { aspect-ratio: 1.6; }
-  .event, .footer { flex-wrap: wrap; }
+  .event { flex-wrap: wrap; }
   .about, .contact-grid, .speaking-card, .form-row { grid-template-columns: 1fr; }
   .about-photo { aspect-ratio: 4/3.8; }
 }

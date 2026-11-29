@@ -26,12 +26,4 @@ export function Header() {
   );
 }
 
-export function Footer() {
-  return (
-    <footer className="footer wrap">
-      <Wordmark />
-      <a href="https://aelita-production.ru/about/">АЭЛИТА ПРОДАКШЕН</a>
-      <a href="/admin">Вход владельца</a>
-    </footer>
-  );
-}
+export { Footer } from "./site-footer";

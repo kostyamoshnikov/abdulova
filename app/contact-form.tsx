@@ -61,7 +61,7 @@ export function ContactForm({ events, selectedEvent, initialTopic }: FormProps) 
         </select></label>}
         <label>Сообщение<textarea name="message" rows={4} maxLength={2500} required /></label>
         <label hidden>Веб-сайт<input name="website" tabIndex={-1} autoComplete="off" /></label>
-        <label className="consent"><input name="consent" type="checkbox" required /><span>Согласен, чтобы имя, почту и сообщение использовали для ответа на моё обращение.</span></label>
+        <label className="consent"><input name="consent" type="checkbox" required /><span>Даю ООО «АЭЛИТА ПРОДАКШЕН» <a href="/dokumenty/soglasie#obrashcheniya">согласие на обработку персональных данных</a> для ответа на обращение.</span></label>
         <button className="button" type="submit">{pending ? "Отправляем…" : topic === "event" ? "Отправить заявку" : "Отправить предложение"}</button>
       </fieldset>
       {status && <p className="form-note" role="alert">{status}</p>}
