@@ -1,6 +1,6 @@
 import { company } from "@/lib/site-documents";
 
-const year = new Date().getFullYear();
+const publicationYear = 2026;
 
 export function Footer() {
   return (
@@ -29,7 +29,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="footer-bottom">
-        <span>© {year} Катя Абдулова</span>
+        <span>© {publicationYear} Катя Абдулова</span>
         <a className="footer-developer" href={company.url}>Разработка сайта — <strong>АЭЛИТА ПРОДАКШЕН</strong></a>
         <a href="/admin">Вход владельца</a>
       </div>
