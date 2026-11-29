@@ -1,0 +1,48 @@
+name: Проверка сборки сайта
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Получить исходники
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Настроить Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Установить зависимости
+        run: npm run install:ci
+      - name: Проверить типы
+        run: npx --no-install tsc --noEmit
+      - name: Собрать сайт
+        run: npm run build
+      - name: Проверить файлы сборки
+        run: |
+          test -s dist/server/index.js
+          test -s dist/client/images/katya-stage.webp
+          test -s drizzle/0000_tiny_karma.sql
+      - name: Упаковать сборку
+        if: github.event_name == 'workflow_dispatch'
+        run: tar -czf katya-abdulova-worker.tar.gz .openai/hosting.json dist drizzle
+      - name: Сохранить архив сборки
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: katya-abdulova-worker
+          path: katya-abdulova-worker.tar.gz
+          if-no-files-found: error
+          retention-days: 7
