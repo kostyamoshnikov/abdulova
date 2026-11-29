@@ -24,6 +24,6 @@ export default async function AdminPage() {
       <a href={chatGPTSignOutPath("/")} className="text-link" target="_top">Выйти</a>
     </header>
     <h1>Панель владельца</h1>
-    {data ? <AdminWorkspace events={data[0]} inquiries={data[1]} /> : <p role="alert">Хранилище временно недоступно.</p>}
+    {data ? <AdminWorkspace events={data[0]} inquiries={data[1]} casting={data[2]} /> : <p role="alert">Хранилище временно недоступно.</p>}
   </main>;
 }

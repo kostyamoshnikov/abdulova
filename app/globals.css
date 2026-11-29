@@ -246,7 +246,7 @@ form .button { justify-self: start; }
 
 .admin-shell { max-width: 64rem; padding-block: 1.6rem 5rem; }
 .admin-head { display: flex; justify-content: space-between; gap: .8rem; }
-.admin-tabs { display: flex; gap: .6rem; border-bottom: 1px solid var(--line); margin-bottom: 1.65rem; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: .6rem; border-bottom: 1px solid var(--line); margin-bottom: 1.65rem; }
 .admin-tabs button { border: 0; min-height: 2.75rem; padding: .4rem .8rem; background: transparent; color: inherit; cursor: pointer; font: inherit; }
 .admin-tabs button[aria-pressed="true"] { border-bottom: 3px solid var(--pink); font-weight: 700; }
 .admin-shell h2 { margin-bottom: 1rem; font-size: 2rem; }
@@ -354,3 +354,5 @@ form .button { justify-self: start; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.crm-casting-materials { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; padding: 0; list-style: none; }

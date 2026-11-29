@@ -13,3 +13,5 @@ export const casting = {
   subject: "Кастинг. ИОВ:материал",
   telegram: "https://t.me/katya_abdulova",
 };
+
+export const castingConsentRevision = "casting-crm-1";

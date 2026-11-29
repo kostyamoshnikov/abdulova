@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gte } from "drizzle-orm";
 import { headers } from "next/headers";
 import { getChatGPTUser } from "@/app/chatgpt-auth";
 import { getDb } from "@/db";
-import { events, inquiries } from "@/db/schema";
+import { castingApplications, events, inquiries } from "@/db/schema";
 
 export async function katyaAdmin() {
   const user = await getChatGPTUser();
@@ -26,6 +26,7 @@ export async function adminData() {
   return Promise.all([
     db.select().from(events).orderBy(desc(events.startsAt)).limit(100).all(),
     db.select().from(inquiries).orderBy(desc(inquiries.receivedAt)).limit(100).all(),
+    db.select().from(castingApplications).orderBy(desc(castingApplications.receivedAt)).limit(100).all(),
   ]);
 }
 
@@ -35,9 +36,10 @@ export function reply(status: number, message: string, id?: string) {
   });
 }
 
-export async function sameOriginJson(request: Request) {
+export async function sameOriginJson(request: Request, additionalOrigin?: string) {
   const requestHeaders = await headers();
-  if (requestHeaders.get("origin") !== new URL(request.url).origin) return null;
+  const origin = requestHeaders.get("origin");
+  if (!origin || (origin !== new URL(request.url).origin && origin !== additionalOrigin)) return null;
   if (!requestHeaders.get("content-type")?.toLowerCase().startsWith("application/json")) return null;
   if (Number(requestHeaders.get("content-length") || 0) > 12000) return null;
   try {

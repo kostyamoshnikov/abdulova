@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import type { EventRow, InquiryRow } from "@/db/schema";
+import type { CastingApplication, EventRow, InquiryRow } from "@/db/schema";
 import { moscowDate, statuses, topics } from "@/lib/portfolio";
 
 async function send(endpoint: string, fields: Record<string, unknown>) {
@@ -52,7 +52,7 @@ function EventEditor({ event }: { event?: EventRow }) {
   </fieldset>{note && <p role="status">{note}</p>}</form>;
 }
 
-function InquiryItem({ item }: { item: InquiryRow }) {
+function InquiryStatus({ id, status, source }: { id: string; status: InquiryRow["status"]; source?: "casting" }) {
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
   const router = useRouter();
@@ -60,10 +60,10 @@ function InquiryItem({ item }: { item: InquiryRow }) {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
-    const status = new FormData(e.currentTarget).get("status");
+    const nextStatus = new FormData(e.currentTarget).get("status");
     setPending(true);
     try {
-      setNotice(await send("/api/admin/inquiries", { id: item.id, status }));
+      setNotice(await send("/api/admin/inquiries", { id, status: nextStatus, source }));
       router.refresh();
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Ошибка сохранения.");
@@ -72,33 +72,63 @@ function InquiryItem({ item }: { item: InquiryRow }) {
     }
   }
 
+  return <>
+    <form className="status-form" onSubmit={submit}>
+      <label>Статус<select name="status" defaultValue={status} disabled={pending}>
+        {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select></label>
+      <button className="outline-link" type="submit" disabled={pending}>Сохранить</button>
+    </form>
+    {notice && <p role="status">{notice}</p>}
+  </>;
+}
+
+function InquiryItem({ item }: { item: InquiryRow }) {
   return <article className="inquiry">
     <p className="eyebrow">{topics[item.topic]} · {moscowDate(item.receivedAt)}</p>
     <h3>{item.name}</h3>
     {item.eventTitle && <p>Событие: {item.eventTitle}</p>}
     <a href={"mailto:" + item.email}>{item.email}</a>
     <p className="message">{item.message}</p>
-    <form className="status-form" onSubmit={submit}>
-      <label>Статус<select name="status" defaultValue={item.status} disabled={pending}>
-        {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select></label>
-      <button className="outline-link" type="submit" disabled={pending}>Сохранить</button>
-    </form>
-    {notice && <p role="status">{notice}</p>}
+    <InquiryStatus id={item.id} status={item.status} />
   </article>;
 }
 
-export function AdminWorkspace({ events, inquiries }: { events: EventRow[]; inquiries: InquiryRow[] }) {
-  const [section, setSection] = useState<"inquiries" | "events">("inquiries");
+function CastingItem({ item }: { item: CastingApplication }) {
+  const contact = item.contact;
+  const contactLink = /^@\w{5,32}$/.test(contact)
+    ? "https://t.me/" + contact.slice(1)
+    : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) ? "mailto:" + encodeURIComponent(contact) : undefined;
+
+  return <article className="inquiry">
+    <p className="eyebrow">{item.role} · {moscowDate(item.receivedAt)}</p>
+    <h3>{item.name}</h3>
+    <p>Контакт: {contactLink ? <a href={contactLink}>{contact}</a> : contact}</p>
+    <p className="message">{item.bio}</p>
+    <ul className="crm-casting-materials">
+      <li><a href={item.photos} target="_blank" rel="noreferrer">Фотографии</a></li>
+      <li><a href={item.video} target="_blank" rel="noreferrer">Видеовизитка</a></li>
+      {item.works.map((link, index) => <li key={index}><a href={link} target="_blank" rel="noreferrer">Работа {index + 1}</a></li>)}
+    </ul>
+    <InquiryStatus id={item.id} status={item.status} source="casting" />
+  </article>;
+}
+
+export function AdminWorkspace({ events, inquiries, casting }: { events: EventRow[]; inquiries: InquiryRow[]; casting: CastingApplication[] }) {
+  const [section, setSection] = useState<"inquiries" | "casting" | "events">("inquiries");
 
   return <>
     <nav className="admin-tabs" aria-label="Панель владельца">
       <button type="button" aria-pressed={section === "inquiries"} onClick={() => setSection("inquiries")}>Заявки</button>
+      <button type="button" aria-pressed={section === "casting"} onClick={() => setSection("casting")}>Кастинг</button>
       <button type="button" aria-pressed={section === "events"} onClick={() => setSection("events")}>Афиша</button>
     </nav>
     {section === "inquiries" ? <section>
       <h2>Заявки</h2>
       {inquiries.length ? inquiries.map((item) => <InquiryItem key={item.id} item={item} />) : <p>Заявок пока нет.</p>}
+    </section> : section === "casting" ? <section>
+      <h2>Кастинг «ИОВ:материал»</h2>
+      {casting.length ? casting.map(item => <CastingItem key={item.id} item={item} />) : <p>Анкет пока нет.</p>}
     </section> : <section>
       <h2>Афиша</h2>
       <details className="admin-card"><summary>Добавить событие</summary><EventEditor /></details>

@@ -4,11 +4,14 @@ import { casting } from "@/lib/casting";
 
 export const metadata = { title: casting.title, description: casting.summary };
 
-export default function CastingPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CastingPage({ searchParams }: { searchParams: Promise<{ zayavka?: string }> }) {
+  const received = (await searchParams).zayavka === "prinyata";
   return <>
     <Header />
-    <CastingContent />
+    <CastingContent received={received} />
     <Footer />
-    <script src="/scripts/casting.js" defer />
+    <script src="/scripts/casting-application.js" defer />
   </>;
 }

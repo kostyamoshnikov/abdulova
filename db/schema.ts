@@ -23,3 +23,19 @@ export const inquiries = sqliteTable("inquiries", {
 
 export type EventRow = typeof events.$inferSelect;
 export type InquiryRow = typeof inquiries.$inferSelect;
+
+export const castingApplications = sqliteTable("casting_applications", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  contact: text("contact").notNull(),
+  role: text("role").notNull(),
+  bio: text("bio").notNull(),
+  photos: text("photos").notNull(),
+  video: text("video").notNull(),
+  works: text("works", { mode: "json" }).$type<string[]>().notNull(),
+  consentRevision: text("consent_revision").notNull(),
+  receivedAt: integer("received_at").notNull(),
+  status: text("status", { enum: ["new", "active", "closed"] }).notNull().default("new"),
+}, (table) => [index("casting_applications_received").on(table.receivedAt)]);
+
+export type CastingApplication = typeof castingApplications.$inferSelect;
