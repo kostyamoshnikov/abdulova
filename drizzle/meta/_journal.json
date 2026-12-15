@@ -15,6 +15,27 @@
       "when": 1795945629678,
       "tag": "0001_casting_applications",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797041989910,
+      "tag": "0002_katya_crm",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797302065673,
+      "tag": "0003_tidy_machine_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797302219333,
+      "tag": "0004_loose_kabuki",
+      "breakpoints": true
     }
   ]
 }

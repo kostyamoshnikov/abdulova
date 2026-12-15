@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { castingApplications } from "@/db/schema";
-import { casting, castingConsentRevision } from "@/lib/casting";
+import { casting, castingConsentRevision, castingOpen } from "@/lib/casting";
 import { isId, reply, sameOriginJson, stringValue } from "@/lib/katya-server";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +44,12 @@ const retryPath = "/kasting-iov#zayavka";
 
 export async function POST(request: Request) {
   const native = request.headers.get("content-type")?.split(";")[0] === "application/x-www-form-urlencoded";
+  if (!castingOpen) {
+    if (native) return new Response(null, {
+      status: 303, headers: { Location: "/kasting-iov", "Cache-Control": "no-store" },
+    });
+    return allowPages(request, reply(410, "Приём анкет завершён."));
+  }
   if (!native) return allowPages(request, await saveApplication(await sameOriginJson(request, pagesOrigin)));
 
   const origin = request.headers.get("origin");

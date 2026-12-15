@@ -1,3 +1,5 @@
+export const castingOpen = false;
+
 export const casting = {
   title: "Открытый кастинг «ИОВ:материал»",
   city: "Москва",

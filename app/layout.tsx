@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { QuickNav } from "./quick-nav";
+import { katyaAdmin } from "@/lib/katya-server";
 import "./globals.css";
 import "./site-footer.css";
 import { CookieNotice } from "./site-footer";
@@ -9,6 +11,8 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.svg" },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ru"><body>{children}<CookieNotice /><script src="/scripts/cookies.js" defer /></body></html>;
+export const dynamic = "force-dynamic";
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const owner=await katyaAdmin();
+  return <html lang="ru"><body>{children}<QuickNav owner={owner}/><CookieNotice /><script src="/scripts/cookies.js" defer /></body></html>;
 }

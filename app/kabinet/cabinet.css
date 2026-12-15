@@ -1,0 +1,25 @@
+.pcab{max-width:860px;margin:auto;padding:32px clamp(18px,5vw,56px) 90px;overflow-wrap:anywhere;font-size:16px;line-height:1.55;letter-spacing:normal;color:#f3f5f7;background:#000308;min-height:100vh}
+.pcab h1,.pcab h2,.pcab h3{font-family:Montserrat,sans-serif;font-weight:450;letter-spacing:-.045em;line-height:1.06;text-transform:none;margin:28px 0 18px;font-size:clamp(30px,5vw,48px)}
+.pcab h1{font-size:clamp(39px,8vw,82px);margin:65px 0 30px}
+.pcab h3,.pcab .pc-lead{font-size:clamp(24px,4vw,36px);line-height:1.23}
+.pcab p{white-space:pre-wrap;margin:14px 0}
+.pcab a{color:inherit;text-decoration:underline;text-underline-offset:4px}
+.pcab .pc-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.pcab fieldset{margin:0;padding:0;border:none;min-width:0}
+.pcab article,.pcab details,.pcab section,.pcab .pc-legal{margin-top:24px;padding:20px 0;border-top:1px solid var(--line)}
+.pcab section{padding-left:16px;border-left:3px solid #ff7982}
+.pcab summary{display:list-item;cursor:pointer;font-size:18px}
+.pcab label,.pcab input,.pcab select,.pcab textarea{display:block;width:100%;margin:12px 0;font:inherit;color:inherit}
+.pcab input,.pcab select,.pcab textarea,.pcab button,.pcab .pc-primary{font:inherit;background:#000308;color:#f3f5f7;border:1px solid var(--line);border-radius:8px;min-height:46px;padding:10px 16px;box-sizing:border-box}
+.pcab textarea{min-height:130px}
+.pcab button,.pcab .pc-primary{display:inline-block;cursor:pointer;margin:8px 8px 8px 0}
+.pcab .pc-primary{background:#ff7982;color:#000308;text-decoration:none}
+.pcab button:hover{border-color:#ff7982}
+.pcab small,.pcab .pc-legal{font-size:14px}
+.pcab [role=status]:not(:empty){position:sticky;top:8px;background:#f3f5f7;color:#000308;padding:12px;z-index:4}
+
+.pcab .pc-switch{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:24px;font-size:.925rem}
+.pcab .pc-switch a{padding:10px clamp(8px,2.4vw,18px);border-radius:22px;text-decoration:none}
+.pcab .pc-switch [aria-current]{background:#f1f2f4;color:#10131a}
+.pcab .pc-view-note{font-size:.925rem;color:#ffc2c6}
+.pcab :is(details,section){scroll-margin-top:2rem}

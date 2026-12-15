@@ -1,4 +1,4 @@
-import { CastingTeaser } from "./casting-content";
+import { CinemaFeature } from "./cinema-feature";
 import { ContactForm } from "./contact-form";
 import { Header, Footer } from "./navigation";
 import { upcoming } from "@/lib/katya-server";
@@ -8,9 +8,26 @@ export const dynamic = "force-dynamic";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ event?: string; topic?: string }> }) {
   const [parameters, schedule] = await Promise.all([searchParams, upcoming()]);
-  const events = schedule ?? [];
+  const events = schedule.regular ?? [];
   const selectedEvent = events.find((event) => event.id === parameters.event)?.id ?? "";
   const initialTopic = selectedEvent ? "event" : parameters.topic === "speaking" ? "speaking" : "project";
+
+  const agenda = (
+    <section id="afisha" aria-label="Афиша" className={schedule.film ? "agenda cinema-agenda" : "agenda"}>
+      <div className="wrap">
+        {schedule.film
+          ? <CinemaFeature event={schedule.film} now={schedule.now} />
+          : <div className="section-head"><h2>Афиша</h2></div>}
+        {events.length ? <div className="agenda-list">
+          {events.map((event) => <article className="event" key={event.id}>
+            <div><p className="eyebrow">{moscowDate(event.startsAt)} · МСК</p>
+            <h3>{event.title}</h3><p className="event-place">{event.location}</p><p>{event.description}</p></div>
+            <a className="outline-link" href={"/?event=" + encodeURIComponent(event.id) + "#contact"}>Подать заявку</a>
+          </article>)}
+        </div> : !schedule.film && <p className="agenda-empty">{schedule.regular === null ? "Афиша временно недоступна." : "Ближайшие даты пока не объявлены."}</p>}
+      </div>
+    </section>
+  );
 
   return (
     <>
@@ -39,7 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           </div>
         </section>
 
-        <CastingTeaser />
+        {schedule.film && agenda}
 
         <section className="about wrap" id="about">
           <figure className="about-photo"><img src={photos.portrait} alt="Портрет Кати Абдуловой" loading="lazy" /></figure>
@@ -78,25 +95,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           </article>
         </section>
 
-        <section id="afisha" className="agenda">
-          <div className="wrap">
-            <div className="section-head"><h2>Афиша</h2></div>
-            {events.length ? <div className="agenda-list">
-              {events.map((event) => <article className="event" key={event.id}>
-                <div><p className="eyebrow">{moscowDate(event.startsAt)} · МСК</p>
-                <h3>{event.title}</h3><p className="event-place">{event.location}</p><p>{event.description}</p></div>
-                <a className="outline-link" href={"/?event=" + encodeURIComponent(event.id) + "#contact"}>Подать заявку</a>
-              </article>)}
-            </div> : <p className="agenda-empty">{schedule === null ? "Афиша временно недоступна." : "Ближайшие даты пока не объявлены."}</p>}
-          </div>
-        </section>
+        {!schedule.film && agenda}
 
         <section id="contact" className="contact">
           <div className="wrap contact-grid">
             <div>
               <h2>Контакты</h2>
               <p className="large-copy">Для предложений о проектах, выступлениях и сотрудничестве.</p>
-              <div className="contact-links">
+              <div className="contact-links"><a href="/kabinet#proposal" style={{display:"block",textDecoration:"underline",fontSize:"1rem",marginBlock:"14px"}}>Предложить постановку спектакля</a>
                 <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a>
                 <a href="https://t.me/aelita_production">Telegram АЭЛИТЫ</a>
               </div>

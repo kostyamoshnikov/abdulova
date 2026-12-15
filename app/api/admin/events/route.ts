@@ -1,3 +1,4 @@
+import { filmEvent } from "@/lib/cinema";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { events } from "@/db/schema";
@@ -23,6 +24,11 @@ export async function POST(request: Request) {
   try {
     const fields = { title, description, location, startsAt, published: input.published };
     const db = getDb();
+    if (id === filmEvent.id) {
+      if (startsAt !== filmEvent.startsAt) return reply(422, "Дата связана с билетами АЭЛИТЫ.");
+      await db.insert(events).values({ ...fields, id }).onConflictDoUpdate({ target: events.id, set: fields });
+      return reply(200, fields.published ? "Киноразбор опубликован." : "Киноразбор скрыт из афиши.", id);
+    }
     if (id) {
       const result = await db.update(events).set(fields).where(eq(events.id, id)).returning({ id: events.id });
       if (!result.length) return reply(404, "Событие не найдено.");

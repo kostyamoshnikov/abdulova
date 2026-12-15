@@ -4,6 +4,7 @@ const sections = [
   { href: "/#about", label: "Обо мне" },
   { href: "/#projects", label: "Проекты" },
   { href: "/#speaking", label: "Мышление" },
+  { href: "/kabinet", label: "Кабинет" },
   { href: "/#contact", label: "Контакты" },
 ];
 

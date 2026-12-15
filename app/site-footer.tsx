@@ -13,11 +13,11 @@ export function Footer() {
           <a href="https://t.me/katya_abdulova">Telegram Кати Абдуловой</a>
         </div>
         <nav className="footer-column" aria-label="Разделы сайта">
+          <a href="/kabinet">Программы и кабинет</a>
           <h2>Разделы</h2>
           <a href="/#about">Обо мне</a>
           <a href="/#projects">Проекты</a>
           <a href="/#afisha">Афиша</a>
-          <a href="/kasting-iov">Кастинг «ИОВ:материал»</a>
           <a href="/#contact">Контакты</a>
         </nav>
         <nav className="footer-column" aria-label="Документы">
@@ -30,7 +30,7 @@ export function Footer() {
       </div>
       <div className="footer-bottom">
         <span>© {publicationYear} Катя Абдулова</span>
-        <a className="footer-developer" href={company.url}>Разработка сайта — <strong>АЭЛИТА ПРОДАКШЕН</strong></a>
+        <a className="footer-developer" href={company.url}>При поддержке <strong>АЭЛИТА ПРОДАКШЕН</strong> · Разработка сайта — АЭЛИТА ПРОДАКШЕН</a>
         <a href="/admin">Вход владельца</a>
       </div>
     </footer>

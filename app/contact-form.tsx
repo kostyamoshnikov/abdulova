@@ -28,14 +28,14 @@ export function ContactForm({ events, selectedEvent, initialTopic }: FormProps) 
       const text = JSON.stringify(body);
       if (key.current?.text !== text) key.current = { text, id: crypto.randomUUID() };
       const response = await fetch("/api/inquiries", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", signal: AbortSignal.timeout(15000), headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...body, id: key.current.id }),
       });
       const data = await response.json() as { message: string };
       setStatus(data.message);
       if (response.ok) setSaved(true);
     } catch {
-      setStatus("Не удалось отправить. Проверьте соединение и повторите попытку.");
+      setStatus("Не удалось подтвердить отправку. Повторите попытку или напишите на почту.");
     } finally {
       setPending(false);
     }
@@ -44,7 +44,7 @@ export function ContactForm({ events, selectedEvent, initialTopic }: FormProps) 
   if (saved) return <div className="form-success" role="status"><h3>{status}</h3><p>Для ответа указан адрес из формы.</p></div>;
 
   return (
-    <form className="inquiry-form" onSubmit={submit}>
+    <form method="post" action="/api/inquiries" className="inquiry-form" onSubmit={submit}>
       <fieldset disabled={pending}>
         <div className="form-row">
           <label>Имя<input name="name" maxLength={120} autoComplete="name" required /></label>
@@ -64,7 +64,7 @@ export function ContactForm({ events, selectedEvent, initialTopic }: FormProps) 
         <label className="consent"><input name="consent" type="checkbox" required /><span>Даю ООО «АЭЛИТА ПРОДАКШЕН» <a href="/dokumenty/soglasie#obrashcheniya">согласие на обработку персональных данных</a> для ответа на обращение.</span></label>
         <button className="button" type="submit">{pending ? "Отправляем…" : topic === "event" ? "Отправить заявку" : "Отправить предложение"}</button>
       </fieldset>
-      {status && <p className="form-note" role="alert">{status}</p>}
+      {status && <p className="form-note" role="alert">{status} <a href="mailto:aelita.production@yandex.ru">Написать на почту</a></p>}
     </form>
   );
 }

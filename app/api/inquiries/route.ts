@@ -1,3 +1,5 @@
+import { forMirror, mirrorOrigin } from "@/lib/public-origin";
+import { filmEvent } from "@/lib/cinema";
 import { and, eq, gte } from "drizzle-orm";
 import { getDb } from "@/db";
 import { events, inquiries } from "@/db/schema";
@@ -5,8 +7,19 @@ import { isId, reply, sameOriginJson, stringValue } from "@/lib/katya-server";
 
 export const dynamic = "force-dynamic";
 
+export function OPTIONS(request: Request) {
+  if (request.headers.get("origin") !== mirrorOrigin) return new Response(null,{status:403});
+  return forMirror(request, new Response(null,{status:204, headers: {
+    "Access-Control-Allow-Methods":"POST, OPTIONS", "Access-Control-Allow-Headers":"Content-Type", "Access-Control-Max-Age":"300"
+  }}));
+}
+
 export async function POST(request: Request) {
-  const input = await sameOriginJson(request);
+  return forMirror(request, await receive(request));
+}
+
+async function receive(request: Request) {
+  const input = await sameOriginJson(request, mirrorOrigin);
   if (!input) return reply(400, "Не удалось прочитать форму. Обновите страницу и попробуйте ещё раз.");
   const name = stringValue(input, "name", 120);
   const email = stringValue(input, "email", 254).toLowerCase();
@@ -26,6 +39,7 @@ export async function POST(request: Request) {
     if (existing) return reply(200, "Ваша заявка уже получена.", id);
     let eventTitle: string | undefined;
     if (topic === "event") {
+      if (eventId === filmEvent.id) return reply(409, "Билеты на киноразбор оформляются на сайте АЭЛИТЫ.");
       if (!isId(eventId)) return reply(422, "Выберите событие из афиши.");
       const event = await db.select({ title: events.title }).from(events)
         .where(and(eq(events.id, eventId), eq(events.published, true), gte(events.startsAt, Date.now()))).get();

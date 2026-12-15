@@ -1,9 +1,10 @@
 import { env } from "cloudflare:workers";
-import { and, asc, desc, eq, gte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ne } from "drizzle-orm";
 import { headers } from "next/headers";
 import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { filmEvent, filmPhase } from "@/lib/cinema";
 import { getDb } from "@/db";
-import { castingApplications, events, inquiries } from "@/db/schema";
+import { castingApplications, events, inquiries, contacts, inquiryLinks, tasks, touches } from "@/db/schema";
 
 export async function katyaAdmin() {
   const user = await getChatGPTUser();
@@ -11,24 +12,46 @@ export async function katyaAdmin() {
   return Boolean(owner && user && user.email.toLowerCase() === owner);
 }
 
+// No public request inserts or republishes events. The initial editorial item
+// stays editable through the regular owner-only agenda, without a data migration.
+async function filmSettings(db: ReturnType<typeof getDb>) {
+  const saved = await db.select().from(events).where(eq(events.id, filmEvent.id)).get();
+  return saved ?? filmEvent;
+}
+
 export async function upcoming() {
-  try {
-    return await getDb().select().from(events)
-      .where(and(eq(events.published, true), gte(events.startsAt, Date.now())))
-      .orderBy(asc(events.startsAt)).limit(12).all();
-  } catch {
-    return null;
-  }
+  const now = Date.now();
+  if (!env.DB) return { regular: null, film: null, now };
+  const db = getDb();
+  const [regular, film] = await Promise.all([
+    db.select().from(events)
+      .where(and(eq(events.published, true), gte(events.startsAt, now), ne(events.id, filmEvent.id)))
+      .orderBy(asc(events.startsAt)).limit(12).all().catch(() => null),
+    filmPhase(now) === "past" ? null : filmSettings(db).catch(() => null),
+  ]);
+  return { regular, film: film?.published ? film : null, now };
 }
 
 export async function adminData() {
   const db = getDb();
-  return Promise.all([
-    db.select().from(events).orderBy(desc(events.startsAt)).limit(100).all(),
-    db.select().from(inquiries).orderBy(desc(inquiries.receivedAt)).limit(100).all(),
-    db.select().from(castingApplications).orderBy(desc(castingApplications.receivedAt)).limit(100).all(),
+  const agenda = Promise.all([
+    db.select().from(events).where(ne(events.id, filmEvent.id)).orderBy(desc(events.startsAt)).all(),
+    filmSettings(db),
+  ]).then(([regular, film]) => [...regular, film].sort((a, b) => b.startsAt - a.startsAt));
+  const [eventsList, inbox, casting, people, links, actions, history] = await Promise.all([
+    agenda,
+    db.select().from(inquiries).orderBy(desc(inquiries.receivedAt)).all(),
+    db.select().from(castingApplications).orderBy(desc(castingApplications.receivedAt)).all(),
+    db.select().from(contacts).orderBy(desc(contacts.updatedAt)).all(),
+    db.select().from(inquiryLinks).all(),
+    db.select().from(tasks).orderBy(asc(tasks.due), desc(tasks.createdAt)).all(),
+    db.select().from(touches).orderBy(desc(touches.createdAt)).all(),
   ]);
+  return { events: eventsList, inquiries: inbox, casting, contacts: people, links,
+    tasks: actions, touches: history, now: Date.now() };
 }
+
+export type AdminData = Awaited<ReturnType<typeof adminData>>;
 
 export function reply(status: number, message: string, id?: string) {
   return Response.json({ message, ...(id ? { id } : {}) }, {
