@@ -586,3 +586,10 @@ body:has(.ka-sheet){padding-bottom:0}
 .pcab :is(details,section){scroll-margin-top:2rem}
 
 [hidden]{display:none!important}.form-note{font-size:1rem}.agenda-list:empty{display:none}
+.letter-buttons{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.letter-buttons .button,.letter-buttons .outline-link{font-size:.875rem;padding:.65rem 1rem}
+.letter-buttons [hidden]{display:none}
+.letter-info,.form-note{font-size:.92rem;color:var(--muted);max-width:52ch;overflow-wrap:anywhere;line-height:1.55}
+.form-note:empty{display:none}
+.inquiry-form{position:relative}
+.letter-anchor{position:absolute;top:0;scroll-margin-top:5rem}
