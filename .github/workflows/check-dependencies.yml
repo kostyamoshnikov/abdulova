@@ -1,0 +1,43 @@
+name: Проверка совместимости зависимостей
+on:
+  push:
+    branches: ['maintenance/katya-dependencies-20261217']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Подготовить согласованные версии
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-fund --no-audit
+          npm audit fix --package-lock-only --ignore-scripts --no-fund --audit-level=critical || echo 'Проверить оставшиеся предупреждения'
+          npm audit --json > audit.json || test "$?" -eq 1
+          node -e "console.log(require('./audit.json').metadata.vulnerabilities)"
+      - name: Сохранить только перечень пакетов и файл версий
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-manifest
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 1
+          if-no-files-found: error
+      - name: Проверить чистую установку
+        run: npm run install:ci
+      - name: Проверить типы
+        run: npx --no-install tsc --noEmit
+      - name: Собрать без публикации
+        run: |
+          npm run build
+          test -s dist/server/index.js
+          test -s dist/client/images/katya-stage.webp
+          test -s drizzle/0000_tiny_karma.sql
