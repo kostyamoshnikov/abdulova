@@ -33,6 +33,21 @@ jobs:
           if-no-files-found: error
       - name: Проверить чистую установку
         run: npm run install:ci
+      - name: Проверить локальные миграции и библиотеки сборки
+        run: |
+          npx --no-install drizzle-kit check
+          node --input-type=module <<'JS'
+          import {createRequire} from 'node:module'
+          import assert from 'node:assert/strict'
+          const require = createRequire(import.meta.url)
+          const zip = createRequire(require.resolve('satori'))('fflate')
+          let sample = zip.strToU8("Аэлита")
+          assert.deepEqual(zip.unzlibSync(zip.zlibSync(sample)), sample)
+          const esbuild = createRequire(require.resolve('@esbuild-kit/core-utils'))('esbuild')
+          assert.match(esbuild.transformSync('let x: number = 1', {loader: 'ts'}).code, /x = 1/)
+          console.log('fflate and esbuild OK', esbuild.version)
+          JS
+          git diff --exit-code -- drizzle
       - name: Проверить типы
         run: npx --no-install tsc --noEmit
       - name: Собрать без публикации
@@ -41,3 +56,4 @@ jobs:
           test -s dist/server/index.js
           test -s dist/client/images/katya-stage.webp
           test -s drizzle/0000_tiny_karma.sql
+          npm audit --audit-level=moderate
