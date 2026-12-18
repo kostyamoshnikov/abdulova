@@ -42,7 +42,9 @@
     link.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      opener = link;
+      const sheet = link.closest("#footer-documents");
+      opener = sheet ? document.querySelector("[data-legal-open]") : link;
+      if (sheet?.open) sheet.close();
       notice.hidden = false;
       close.focus();
     });
