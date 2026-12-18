@@ -1,0 +1,39 @@
+/* Locale links stay outside the collapsed menu. */
+.ka-languages, .pcab .ka-languages {
+  display:inline-flex; align-items:center; flex:none; gap:.3rem; line-height:1;
+  font:500 .78rem/1.1 var(--body); letter-spacing:.06em; white-space:nowrap;
+}
+.ka-languages [aria-hidden] {color:var(--muted)}
+.ka-languages [aria-current] { color:var(--pink); }
+.ka-languages a, .pcab .ka-languages a {display:inline-flex; align-items:center; justify-content:center;
+  min-height:42px; min-width:28px; color:var(--bone); text-decoration:none; font:inherit}
+.ka-languages a:hover {color:var(--pink); text-decoration:underline}
+.masthead .primary-nav {margin-left:auto; gap:clamp(.65rem,1.8vw,2rem)}
+.masthead>.ka-languages { margin-left:.8rem }
+.pc-entry-top {display:flex; align-items:center; justify-content:space-between; gap:.8rem; flex-wrap:wrap}
+html[lang="en"] .case-page h1, html[lang="en"] .legal-page h1 {overflow-wrap:anywhere}
+html[lang="en"] .project-type span:last-child{text-transform:none}
+@media(min-width:761px) and (max-width:1099px) {
+  .masthead {flex-wrap:wrap; padding:1.15rem 0 .45rem; row-gap:.25rem}
+  .masthead .primary-nav {order:3; width:100%; justify-content:space-between}
+}
+@media(max-width:760px) {
+  .masthead>.ka-languages {margin-left:auto}
+  .masthead .ka-languages {font-size:.74rem;gap:.22rem}
+}
+@media(max-width:400px) {
+  .masthead .occupations {display:none}
+  .masthead .menu-toggle {width:40px;height:40px}
+}
+.hero h1 {word-spacing:.11em}
+html[lang="en"] .hero h1 {white-space:nowrap;font-size:clamp(1.82rem,10vw,9.5rem);word-spacing:.14em}
+@media (max-width:440px) {
+  html[lang="ru"] .hero h1 { font-size:11.05vw }
+}
+@media (max-width:350px) {
+  html[lang="en"] .disciplines {font-size:.64rem;letter-spacing:.07em;column-gap:.33rem}
+  html[lang="en"] .disciplines li + li::before {margin-right:.33rem}
+  html[lang="en"] .cinema-time {flex-direction:column;align-items:flex-start;gap:.22rem}
+  html[lang="en"] .cinema-time span {padding:0;border:0}
+  html[lang="en"] .ka-quick a {padding-inline:.6rem}
+}

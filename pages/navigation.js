@@ -1,4 +1,5 @@
 (() => {
+  const en = document.documentElement.lang === 'en'
   for (const a of document.querySelectorAll('.mobile-nav a')) {
     a.addEventListener('click', () => a.closest('[popover]')?.hidePopover?.())
   }
@@ -9,9 +10,9 @@
       if (!film) return
       if(Date.now()>=Date.parse('2026-12-20T20:00:00+03:00')) {
         const a=document.createElement('a')
-        a.href='https://aelita-production.ru/tickets/'
+        a.href=(en ? 'https://aelita-production.ru/en/tickets/' : 'https://aelita-production.ru/tickets/')
         a.className='text-link'
-        a.textContent='Ближайшие события в афише «Аэлиты»'
+        a.textContent=(en ? 'Upcoming events at AELITA' : 'Ближайшие события в афише «Аэлиты»')
         film.replaceWith(a)
       } else if (Date.now()>=Date.parse('2026-12-20T17:00:00+03:00')) {
         film.querySelector('.cinema-box')?.remove()
@@ -30,7 +31,7 @@
   const copy=form.querySelector('#copy-letter')
   const note=form.querySelector('#letter-note')
   form.addEventListener('submit',e=>e.preventDefault())
-  const heading=()=> 'Катя Абдулова · '+purpose.selectedOptions[0].text
+  const heading=()=> (en ? 'Katya Abdulova · ' : 'Катя Абдулова · ')+purpose.selectedOptions[0].text
   function update() {
     note.textContent=''
     draft.href='mailto:aelita.production@yandex.ru?subject='+encodeURIComponent(heading())+'&body='+encodeURIComponent(message.value.trim())
@@ -44,16 +45,16 @@
   document.querySelector('[data-proposal]')?.addEventListener('click',()=>{purpose.value='proposal';update()})
   form.addEventListener('input',update)
   form.addEventListener('change',update)
-  draft.addEventListener('click',()=>{update();note.textContent='Если почта не открылась, скопируйте текст и напишите на aelita.production@yandex.ru.'})
+  draft.addEventListener('click',()=>{update();note.textContent=(en ? 'If your email app didn’t open, copy the text and email aelita.production@yandex.ru.' : 'Если почта не открылась, скопируйте текст и напишите на aelita.production@yandex.ru.')})
   copy.hidden=false
   copy.addEventListener('click',async()=>{
     try{
       await navigator.clipboard.writeText(heading()+'\n\n'+message.value.trim())
-      note.textContent='Текст скопирован. Письмо можно отправить на aelita.production@yandex.ru.'
+      note.textContent=(en ? 'Text copied. Email your message to aelita.production@yandex.ru.' : 'Текст скопирован. Письмо можно отправить на aelita.production@yandex.ru.')
     }catch{
       message.focus()
       message.select()
-      note.textContent='Скопируйте выделенный текст и отправьте письмо на aelita.production@yandex.ru.'
+      note.textContent=(en ? 'Copy the selected text and email it to aelita.production@yandex.ru.' : 'Скопируйте выделенный текст и отправьте письмо на aelita.production@yandex.ru.')
     }
   })
   picked()
