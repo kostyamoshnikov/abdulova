@@ -31,10 +31,11 @@
   const copy=form.querySelector('#copy-letter')
   const note=form.querySelector('#letter-note')
   form.addEventListener('submit',e=>e.preventDefault())
+  const address=()=>document.querySelector('.contact-links a[href^="mailto:"]')?.textContent.trim() || 'aelita.production@yandex.ru'
   const heading=()=> (en ? 'Katya Abdulova · ' : 'Катя Абдулова · ')+purpose.selectedOptions[0].text
   function update() {
     note.textContent=''
-    draft.href='mailto:aelita.production@yandex.ru?subject='+encodeURIComponent(heading())+'&body='+encodeURIComponent(message.value.trim())
+    draft.href='mailto:'+address()+'?subject='+encodeURIComponent(heading())+'&body='+encodeURIComponent(message.value.trim())
   }
   function picked() {
     const key=location.hash.slice(1)
@@ -43,18 +44,19 @@
   }
   window.addEventListener('hashchange',picked)
   document.querySelector('[data-proposal]')?.addEventListener('click',()=>{purpose.value='proposal';update()})
+  window.addEventListener('portfolio-ready',update)
   form.addEventListener('input',update)
   form.addEventListener('change',update)
-  draft.addEventListener('click',()=>{update();note.textContent=(en ? 'If your email app didn’t open, copy the text and email aelita.production@yandex.ru.' : 'Если почта не открылась, скопируйте текст и напишите на aelita.production@yandex.ru.')})
+  draft.addEventListener('click',()=>{update();note.textContent=(en ? 'If your email app didn’t open, copy the text and email aelita.production@yandex.ru.' : 'Если почта не открылась, скопируйте текст и напишите на aelita.production@yandex.ru.').replaceAll('aelita.production@yandex.ru',address())})
   copy.hidden=false
   copy.addEventListener('click',async()=>{
     try{
       await navigator.clipboard.writeText(heading()+'\n\n'+message.value.trim())
-      note.textContent=(en ? 'Text copied. Email your message to aelita.production@yandex.ru.' : 'Текст скопирован. Письмо можно отправить на aelita.production@yandex.ru.')
+      note.textContent=(en ? 'Text copied. Email your message to aelita.production@yandex.ru.' : 'Текст скопирован. Письмо можно отправить на aelita.production@yandex.ru.').replaceAll('aelita.production@yandex.ru',address())
     }catch{
       message.focus()
       message.select()
-      note.textContent=(en ? 'Copy the selected text and email it to aelita.production@yandex.ru.' : 'Скопируйте выделенный текст и отправьте письмо на aelita.production@yandex.ru.')
+      note.textContent=(en ? 'Copy the selected text and email it to aelita.production@yandex.ru.' : 'Скопируйте выделенный текст и отправьте письмо на aelita.production@yandex.ru.').replaceAll('aelita.production@yandex.ru',address())
     }
   })
   picked()

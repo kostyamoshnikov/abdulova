@@ -37,3 +37,6 @@ html[lang="en"] .hero h1 {white-space:nowrap;font-size:clamp(1.82rem,10vw,9.5rem
   html[lang="en"] .cinema-time span {padding:0;border:0}
   html[lang="en"] .ka-quick a {padding-inline:.6rem}
 }
+html[lang] .hero h1#title{white-space:normal;overflow-wrap:anywhere}
+.hero .disciplines{flex-wrap:wrap;row-gap:.3rem}
+.project-copy,.case-page,.speaking-card,.about-copy,.hero-footer,.footer-contact,.contact-links,.mini-practice{overflow-wrap:anywhere}
