@@ -270,7 +270,7 @@
     if (!area) return;
     const film = area.querySelector(".cinema");
     const show = edition.film;
-    if (film && Date.now() < filmEnd) {
+    if (film && !film.dataset.postponed && Date.now() < filmEnd) {
       if (show === null) {
         const fallback = document.createElement("p");
         fallback.className = "agenda-empty";

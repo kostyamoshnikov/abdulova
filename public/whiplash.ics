@@ -4,13 +4,14 @@ PRODID:-//Katya Abdulova//Schedule//EN
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:oderzhimost-20261220@katya-abdulova.ru
-DTSTAMP:20261212T000000Z
+DTSTAMP:20261220T154600Z
+SEQUENCE:1
 DTSTART:20261220T140000Z
 DTEND:20261220T170000Z
-SUMMARY:Whiplash — a film discussion with Katya Abdulova
-LOCATION:Creative Bureau loft\, 33 Bilibina Street\, Kaluga or online
-DESCRIPTION:16+. A ticket is required. Event details and access links are
-  available on the AELITA website.
+STATUS:CANCELLED
+TRANSP:TRANSPARENT
+SUMMARY:Whiplash — postponed indefinitely
+DESCRIPTION:We’ll announce the new date separately.
 URL:https://aelita-production.ru/en/razgovor-o-kino-oderzhimost/
 END:VEVENT
 END:VCALENDAR

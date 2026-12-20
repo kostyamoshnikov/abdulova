@@ -7,7 +7,7 @@
   if (area) {
     const tick=()=>{
       const film=area.querySelector('.cinema')
-      if (!film) return
+      if (!film || film.dataset.postponed) return
       if(Date.now()>=Date.parse('2026-12-20T20:00:00+03:00')) {
         const a=document.createElement('a')
         a.href=(en ? 'https://aelita-production.ru/en/tickets/' : 'https://aelita-production.ru/tickets/')
