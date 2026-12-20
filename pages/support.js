@@ -1,0 +1,2 @@
+(()=>{const links=document.querySelectorAll('[data-bot-launch]');if(!links.length)return;
+fetch('https://katya-abdulova.devotedsnipe8.chatgpt.site/api/bot-status',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5500)}).then(r=>r.ok?r.json():null).then(s=>{if(s?.active===true)links.forEach(a=>a.removeAttribute('hidden'))}).catch(()=>{})})();
