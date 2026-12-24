@@ -247,20 +247,6 @@
     });
   }
 
-  // katya-site/lib/cinema.ts
-  var filmEvent = {
-    id: "cfc3a05e-fe7e-44ae-b887-4bc8d534c125",
-    title: "Одержимость",
-    startsAt: Date.parse("2026-12-20T17:00:00+03:00"),
-    published: true,
-    location: "Калуга, ул. Билибина, 33 · лофт «Креативного бюро»",
-    description: "Для кого Эндрю играет последнее соло — для себя или для Флетчера? Разберём, почему финал фильма вызывает и восторг, и тревогу."
-  };
-  var filmEnd = Date.parse("2026-12-20T20:00:00+03:00");
-  var filmPage = "https://aelita-production.ru/razgovor-o-kino-oderzhimost/";
-  var campaign = "utm_source=katya_abdulova&utm_medium=referral&utm_campaign=whiplash_20261220";
-  var eventLink = filmPage + "?" + campaign + "&utm_content=afisha";
-
   // mirror-ed.ts
   var origin = "https://katya-abdulova.devotedsnipe8.chatgpt.site";
   var en = document.documentElement.lang === "en";
@@ -268,27 +254,11 @@
   function renderSchedule(edition) {
     const area = document.querySelector("#afisha .wrap");
     if (!area) return;
-    const film = area.querySelector(".cinema");
-    const show = edition.film;
-    if (film && !film.dataset.postponed && Date.now() < filmEnd) {
-      if (show === null) {
-        const fallback = document.createElement("p");
-        fallback.className = "agenda-empty";
-        fallback.textContent = en ? "New dates will be announced soon." : "Ближайшие даты пока не объявлены.";
-        if (edition.events?.some((evt) => evt.startsAt >= Date.now())) film.remove();
-        else film.replaceWith(fallback);
-      } else if (show?.id === filmEvent.id) {
-        for (const [selector, field] of [["#cinema-name", "title"], [".cinema-copy p", "description"], [".cinema-ticket:first-child .cinema-format > span", "location"]]) {
-          const node = film.querySelector(selector);
-          if (node && typeof show[field] === "string" && (!en || show[field] !== filmEvent[field])) node.textContent = show[field];
-        }
-      }
-    }
     if (!Array.isArray(edition.events)) return;
     const list = document.createElement("div");
     list.className = "agenda-list";
     for (const event of edition.events.slice(0, 12)) {
-      if (!event || !Number.isFinite(event.startsAt) || event.startsAt < Date.now() || typeof event.id !== "string") continue;
+      if (!event || event.id==="cfc3a05e-fe7e-44ae-b887-4bc8d534c125" || !Number.isFinite(event.startsAt) || event.startsAt < Date.now() || typeof event.id !== "string") continue;
       const article = document.createElement("article");
       article.className = "event";
       const body = document.createElement("div");

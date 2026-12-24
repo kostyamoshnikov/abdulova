@@ -3,26 +3,6 @@
   for (const a of document.querySelectorAll('.mobile-nav a')) {
     a.addEventListener('click', () => a.closest('[popover]')?.hidePopover?.())
   }
-  const area=document.querySelector('#afisha .wrap')
-  if (area) {
-    const tick=()=>{
-      const film=area.querySelector('.cinema')
-      if (!film || film.dataset.postponed) return
-      if(Date.now()>=Date.parse('2026-12-20T20:00:00+03:00')) {
-        const a=document.createElement('a')
-        a.href=(en ? 'https://aelita-production.ru/en/tickets/' : 'https://aelita-production.ru/tickets/')
-        a.className='text-link'
-        a.textContent=(en ? 'Upcoming events at AELITA' : 'Ближайшие события в афише «Аэлиты»')
-        film.replaceWith(a)
-      } else if (Date.now()>=Date.parse('2026-12-20T17:00:00+03:00')) {
-        film.querySelector('.cinema-box')?.remove()
-      }
-    }
-    tick()
-    window.addEventListener('pageshow',tick)
-    document.addEventListener('visibilitychange',tick)
-    setInterval(tick,60000)
-  }
   const form=document.querySelector('#letter')
   if(!form)return
   const purpose=form.querySelector('select')
