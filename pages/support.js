@@ -38,9 +38,12 @@ fetch('https://katya-abdulova.devotedsnipe8.chatgpt.site/api/bot-status',{creden
  agreement.append(check,tr('Даю ООО «АЭЛИТА ПРОДАКШЕН» согласие на ','I consent to AELITA PRODUCTION LLC '),link);
  form.append(title,label(tr('Почта для ответа','Email for a reply'),contact),label(tr('Сообщение','Message'),body),trap,agreement,send,error,mail,close);
  dialog.append(form);document.body.append(dialog);
- let topic='',address='',busy=false,started=false;
+ let topic='',address='',busy=false,started=false,prepared=false;
  const tickets=new Map();
  function start(){if(!started){started=true;goal('brief_start')}}
+ function draftReady(){
+   if(!prepared&&body.value.trim()){prepared=true;goal('brief_draft')}
+ }
  function update(){
    const href='mailto:'+address+'?subject='+encodeURIComponent(topic)+'&body='+encodeURIComponent(body.value);
    mail.href=href.length>1900?'mailto:'+address:href;
@@ -48,14 +51,14 @@ fetch('https://katya-abdulova.devotedsnipe8.chatgpt.site/api/bot-status',{creden
  }
  function open(a,name){
    if(busy){dialog.showModal();return}
-   if(!message&&topic!==name)body.value='';
+   if(!message&&topic!==name){body.value='';prepared=false}
    topic=name;address=a.href.slice(7).split('?')[0];title.textContent=topic;
    if(message)body.value=message.value;
    error.textContent='';check.checked=false;send.disabled=false;update();
-   dialog.showModal();start();goal('brief_draft')
+   dialog.showModal();start();draftReady()
  }
  form.addEventListener('input',()=>{
-   if(!busy){error.textContent='';send.disabled=false}
+   if(!busy){error.textContent='';send.disabled=false;draftReady()}
    if(message&&document.activeElement===body){message.value=body.value;message.dispatchEvent(new Event('input',{bubbles:true}))}
    update()
  });
@@ -91,12 +94,13 @@ fetch('https://katya-abdulova.devotedsnipe8.chatgpt.site/api/bot-status',{creden
    online.className='outline-link';online.type='button';online.hidden=true;row.append(online);
    const reveal=()=>{start();online.hidden=!message.value.trim()};
    message.addEventListener('input',reveal);
-   document.getElementById('copy-letter')?.addEventListener('click',()=>goal('brief_draft'));
-   draft.addEventListener('click',()=>goal('brief_draft'));
+   const preparedLetter=()=>{if(message.value.trim()&&!prepared){prepared=true;goal('brief_draft')}};
+   document.getElementById('copy-letter')?.addEventListener('click',preparedLetter);
+   draft.addEventListener('click',preparedLetter);
    online.onclick=()=>open(draft,subject.selectedOptions[0].text);
  }else{
    const mark=()=>document.querySelectorAll('.email a[href^="mailto:"], a.under[href^="mailto:"]').forEach(a=>a.dataset.onlineChoice='');
-   mark();new MutationObserver(mark).observe(document.querySelector('#root')||document.body,{childList:true,subtree:true});
+   mark();new MutationObserver(mark).observe(document.querySelector('#portfolio-root')||document.body,{childList:true,subtree:true});
    document.addEventListener('click',e=>{
      const a=e.target.closest('[data-online-choice]');
      if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;

@@ -76,7 +76,14 @@ const oc=host==='orgculture.ru', ka=host==='katya-abdulova.ru';
      if(ka){await load('mini/');assert.equal(await q('[data-cinema]').getAttribute('data-postponed'),state);if(state==='true')assert.equal(await q('[data-ticket]').count(),0)}
      await load('dokumenty/cookies/');
      assert.equal(metrics,false);
-     assert.equal(await q('[data-analytics-choice]').count(),1);
+     const choice=q('[data-analytics-choice]');
+     assert.equal(await choice.count(),1);
+     await choice.evaluate(b=>b.click());
+     await q('script[src*="mc.yandex.ru/metrika/tag.js"]').waitFor({state:'attached'});
+     await page.waitForFunction(()=>window.portfolioMetrics===true);
+     assert.equal(await page.evaluate(()=>window.ym.a[0][2].webvisor),false);
+     await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),choice.evaluate(b=>b.click())]);
+     assert.equal(await q('script[src*="mc.yandex.ru"]').count(),0);
    }
    await page.close();
    console.log(lang,'OK');
