@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 const host='katya-abdulova.ru', base='https://'+host;
-const oc=host==='orgculture.ru', ka=host==='katya-abdulova.ru';
+const api='https://katya-abdulova.devotedsnipe8.chatgpt.site/api/public-brief';
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true});
  try {
@@ -9,15 +9,19 @@ const oc=host==='orgculture.ru', ka=host==='katya-abdulova.ru';
    const en=lang==='en',prefix=en?'/en/':'/';
    const page=await browser.newPage({viewport:{width:en?390:360,height:800},serviceWorkers:'block'});
    let metrics=false,posts=0;
+   const unexpected=[];
    await page.route('**/*',async r=>{
     const req=r.request(),url=new URL(req.url());
     if(url.hostname==='mc.yandex.ru'){metrics=true;return r.abort()}
-    if(req.method()==='POST'&&url.pathname==='/api/public-brief'){
+    if(req.method()==='POST'&&url.href===api){
       posts++;
       const data=JSON.parse(req.postData());
       return r.fulfill({status:201,headers:{'Access-Control-Allow-Origin':base},json:{ok:true,id:'web-'+data.id,duplicate:false}})
     }
-    if(!['GET','HEAD','OPTIONS'].includes(req.method()))return r.abort();
+    if(!['GET','HEAD','OPTIONS'].includes(req.method())){
+      unexpected.push(req.method()+' '+url.origin+url.pathname);
+      return r.abort();
+    }
     return r.continue()
    });
    const q=s=>page.locator(s);
@@ -29,62 +33,47 @@ const oc=host==='orgculture.ru', ka=host==='katya-abdulova.ru';
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    }
    await load('');
-   let state;
-   if(oc){
-     await load('recommendations/');
-     const visible=q('[data-culture-card]:not([hidden])');
-     assert.equal(await visible.count(),30);
-     await q('[name="category"]').selectOption('books');
-     assert.equal(await visible.count(),6);
-     await q('[data-culture-filters] [type=reset]').evaluate(b=>b.click());
-     await page.waitForFunction(()=>document.querySelectorAll('[data-culture-card]:not([hidden])').length===30);
-     await load('texts/');
-     await q('#text-search').fill(en?'Currentzis':'Курентзис');
-     await page.waitForFunction(()=>{const a=[...document.querySelectorAll('#texts-grid a.card')];const n=a.filter(x=>x.offsetWidth>0).length;return n>0&&n<a.length});
-     await load('pay/');
-     assert.equal(await q('[data-quote]').count(),5);
-     assert.equal(await q('[data-pay]:visible').count(),0);
-     await q('[data-quote=site]').evaluate(a=>a.click());
-     await page.waitForURL('**/contacts/?service=site#brief-form');
-     assert.ok(await q('#brief-project').inputValue());
-     await q('#brief-task').fill('QA');await q('#brief-contact').fill('qa@example.invalid');
-     await q('#brief-consent').evaluate(a=>a.click());
-     await q('#brief-submit').evaluate(a=>a.click());
-     assert.match(await q('#brief-ready').inputValue(),/qa@example.invalid/);
-   } else {
-     const api='https://katya-abdulova.devotedsnipe8.chatgpt.site/api/public-brief';
-     const status=await page.evaluate(async url=>{const r=await fetch(url,{credentials:'omit',redirect:'error'});return r.json()},api);
-     assert.equal(status.site,host);assert.equal(status.ready,true);
-     if(ka){
-       state=await q('[data-cinema]').getAttribute('data-postponed');
-       assert.ok(['true','false'].includes(state));
-       if(state==='true')assert.equal(await q('[data-ticket]').count(),0);
-       await q('#message').fill('QA');
-       await q('.letter-buttons button:not(#copy-letter)').evaluate(a=>a.click());
-     }else{
-       await q('.hero .controls button').last().evaluate(a=>a.click());
-       await page.waitForFunction(()=>document.querySelector('.hero .progress span')?.textContent==='02');
-       await q('.email a').evaluate(a=>a.click());
+   const status=await page.evaluate(async url=>{const r=await fetch(url,{credentials:'omit',redirect:'error'});return r.json()},api);
+   assert.equal(status.site,host);assert.equal(status.ready,true);
+   async function cinema(){
+     const card=q('[data-cinema]');
+     const postponed=await card.getAttribute('data-postponed');
+     assert.ok(['true','false'].includes(postponed));
+     const action=card.locator('.cinema-actions a, :scope > a').first();
+     assert.ok(await action.isVisible());
+     const href=new URL(await action.evaluate(a=>a.href));
+     assert.equal(href.origin,'https://aelita-production.ru');
+     const selling=await action.evaluate(a=>a.hasAttribute('data-ticket'));
+     if(postponed==='true'){
+       assert.equal(await q('[data-ticket]').count(),0);
+       assert.equal(href.pathname,prefix+'razgovor-o-kino-oderzhimost/');
+       assert.doesNotMatch(await action.innerText(),/билет|ticket/i);
      }
-     const form=q('dialog[open] form');
-     await form.locator('textarea').fill('QA');
-     await form.locator('input[type=email]').fill('qa@example.invalid');
-     await form.locator('input[type=checkbox]').check();
-     await form.evaluate(f=>{f.requestSubmit();f.requestSubmit()});
-     await form.getByText(/web-[a-f0-9-]{36}/).waitFor();
-     assert.equal(posts,1);
-     if(ka){await load('mini/');assert.equal(await q('[data-cinema]').getAttribute('data-postponed'),state);if(state==='true')assert.equal(await q('[data-ticket]').count(),0)}
-     await load('dokumenty/cookies/');
-     assert.equal(metrics,false);
-     const choice=q('[data-analytics-choice]');
-     assert.equal(await choice.count(),1);
-     await choice.evaluate(b=>b.click());
-     await q('script[src*="mc.yandex.ru/metrika/tag.js"]').waitFor({state:'attached'});
-     await page.waitForFunction(()=>window.portfolioMetrics===true);
-     assert.equal(await page.evaluate(()=>window.ym.a[0][2].webvisor),false);
-     await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),choice.evaluate(b=>b.click())]);
-     assert.equal(await q('script[src*="mc.yandex.ru"]').count(),0);
+     return {postponed,selling,path:href.pathname};
    }
+   const event=await cinema();
+   await q('#message').fill('QA');
+   await q('.letter-buttons button:not(#copy-letter)').evaluate(a=>a.click());
+   const form=q('dialog[open] form');
+   await form.locator('textarea').fill('QA');
+   await form.locator('input[type=email]').fill('qa@example.invalid');
+   await form.locator('input[type=checkbox]').check();
+   await form.evaluate(f=>{f.requestSubmit();f.requestSubmit()});
+   await form.getByText(/web-[a-f0-9-]{36}/).waitFor();
+   assert.equal(posts,1);
+   await load('mini/');
+   assert.deepEqual(await cinema(),event);
+   await load('dokumenty/cookies/');
+   assert.equal(metrics,false);
+   const choice=q('[data-analytics-choice]');
+   assert.equal(await choice.count(),1);
+   await choice.evaluate(b=>b.click());
+   await q('script[src*="mc.yandex.ru/metrika/tag.js"]').waitFor({state:'attached'});
+   await page.waitForFunction(()=>window.portfolioMetrics===true);
+   assert.equal(await page.evaluate(()=>window.ym.a[0][2].webvisor),false);
+   await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),choice.evaluate(b=>b.click())]);
+   assert.equal(await q('script[src*="mc.yandex.ru"]').count(),0);
+   assert.deepEqual(unexpected,[]);
    await page.close();
    console.log(lang,'OK');
   }
