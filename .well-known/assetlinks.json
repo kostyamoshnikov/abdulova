@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ru.katyaabdulova.web",
+      "sha256_cert_fingerprints": [
+        "86:17:69:6E:AB:8A:02:E6:47:A0:97:0F:BA:50:F0:0D:6B:62:B3:BE:8E:CF:45:DF:C6:73:14:97:17:1C:D7:06"
+      ]
+    }
+  }
+]
