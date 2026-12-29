@@ -1,0 +1,15 @@
+{
+  "updated": "2026-12-29",
+  "apps": [
+    {
+      "key": "Abdulova",
+      "file": "Abdulova-1.1.1.apk",
+      "package": "ru.katyaabdulova.web",
+      "versionName": "1.1.1",
+      "versionCode": 3,
+      "bytes": 1614880,
+      "sha256": "ee834a276caae6ffc0c75f2a6b99543b4ef7bdeb1aa7b732f2981518389f3966",
+      "previousFile": "Abdulova-1.1.0.apk"
+    }
+  ]
+}
