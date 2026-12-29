@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='pwa-abdulova-2',FAMILY=CACHE.slice(0,CACHE.lastIndexOf('-')+1);
+const CACHE='pwa-abdulova-3',FAMILY=CACHE.slice(0,CACHE.lastIndexOf('-')+1);
 const pages=new Set(["/", "/en/"]);
 const fixed=['/pwa-192.png','/pwa-512.png','/app.webmanifest','/mobile-register.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{

@@ -417,7 +417,7 @@ export function AdminWorkspace({initial,signOut}: {initial:AdminData;signOut:str
       </div>
       <div className="ka-menu">{nav}
         <footer><a href="/kabinet?view=manager">Программы и заявки</a><a href="/kabinet?view=visitor">Кабинет посетителя</a><small>При поддержке АЭЛИТА ПРОДАКШЕН</small><a href="/"><ArrowUpRight size={18}/>На сайт</a>
-          <a href={signOut} target="_top"><LogOut size={17}/>Выйти</a></footer>
+          <a href={signOut} target="_top"><LogOut size={17}/>Выйти</a><p className="site-credit">Разработка — <a href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></p></footer>
       </div>
     </aside>
     {mobile && <button type="button" aria-label="Свернуть меню" className="ka-scrim" onClick={()=>setMobile(false)}/>}

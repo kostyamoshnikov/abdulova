@@ -8,5 +8,5 @@ export default function Mini(){
  <p>Режиссёр «ИОВ:материал», куратор фестиваля «Точка Кюри», сооснователь и продюсер АЭЛИТА ПРОДАКШЕН.</p><a href="/#projects">Избранные проекты</a>
  <article><h2>Программы</h2><p>Личные встречи, бизнес-лекции и мастермайнды.</p><p>Цена по договорённости</p><a className="pc-primary" href="/kabinet">Личный кабинет</a></article>
  <article><h2>Постановка спектакля</h2><p>Режиссура спектакля, работа с пьесой и труппой.</p><a href="/kabinet#proposal">Предложить постановку</a></article>
- <div className="pc-legal">При поддержке <a href="https://aelita-production.ru/">АЭЛИТА ПРОДАКШЕН</a></div></main>
+ <div className="pc-legal">При поддержке <a href="https://aelita-production.ru/">АЭЛИТА ПРОДАКШЕН</a></div><footer className="pc-legal" data-orgculture-credit>Разработка — <a href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></footer></main>
 }

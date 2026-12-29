@@ -21,5 +21,5 @@ export default async function Page({searchParams}:{searchParams:Promise<{view?:s
  <a className="pc-primary" href={chatGPTSignInPath('/kabinet')} target="_top">Войти через ChatGPT</a> <a href={chatGPTSignInPath('/kabinet#proposal')} target="_top">Войти для предложения постановки</a> <p>Если вход не открывается, <a href="/#contact">оставьте заявку на сайте</a> или <a href="mailto:aelita.production@yandex.ru">напишите на почту</a>.</p>
  </>}
  <div className="pc-legal">При поддержке <a href="https://aelita-production.ru/">АЭЛИТА ПРОДАКШЕН</a><br/>Организатор и получатель оплаты — ООО «АЭЛИТА ПРОДАКШЕН» · ИНН 4000027320<br/><a href="/">Вернуться на сайт</a></div>
- </main>
+ <footer className="pc-legal" data-orgculture-credit>Разработка — <a href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></footer></main>
 }

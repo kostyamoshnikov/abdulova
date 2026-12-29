@@ -30,7 +30,8 @@ export function Footer() {
       </div>
       <div className="footer-bottom">
         <span>© {publicationYear} Катя Абдулова</span>
-        <a className="footer-developer" href={company.url}>При поддержке <strong>АЭЛИТА ПРОДАКШЕН</strong> · Разработка сайта — АЭЛИТА ПРОДАКШЕН</a>
+        <a className="footer-developer" href={company.url}>При поддержке <strong>АЭЛИТА ПРОДАКШЕН</strong></a>
+        <p className="site-credit">Разработка — <a href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></p>
         <a href="/admin">Вход владельца</a>
       </div>
     </footer>

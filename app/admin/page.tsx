@@ -29,5 +29,5 @@ export default async function AdminPage() {
         Войти через ChatGPT <ArrowUpRight size={18}/>
       </a>}
     </div>
-  </main>;
+  <footer className="pc-legal" data-orgculture-credit>Разработка — <a href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></footer></main>;
 }
