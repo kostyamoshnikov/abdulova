@@ -1,4 +1,5 @@
 "use client";
+import SiteLink from "next/link";
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { topics } from "@/lib/portfolio";
@@ -61,7 +62,7 @@ export function ContactForm({ events, selectedEvent, initialTopic }: FormProps) 
         </select></label>}
         <label>Сообщение<textarea name="message" rows={4} maxLength={2500} required /></label>
         <label hidden>Веб-сайт<input name="website" tabIndex={-1} autoComplete="off" /></label>
-        <label className="consent"><input name="consent" type="checkbox" required /><span>Даю ООО «АЭЛИТА ПРОДАКШЕН» <a href="/dokumenty/soglasie#obrashcheniya">согласие на обработку персональных данных</a> для ответа на обращение.</span></label>
+        <label className="consent"><input name="consent" type="checkbox" required /><span>Даю ООО «АЭЛИТА ПРОДАКШЕН» <SiteLink prefetch={false} href="/dokumenty/soglasie#obrashcheniya">согласие на обработку персональных данных</SiteLink> для ответа на обращение.</span></label>
         <button className="button" type="submit">{pending ? "Отправляем…" : topic === "event" ? "Отправить заявку" : "Отправить предложение"}</button>
       </fieldset>
       {status && <p className="form-note" role="alert">{status} <a href="mailto:aelita.production@yandex.ru">Написать на почту</a></p>}

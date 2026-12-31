@@ -1,3 +1,4 @@
+import SiteLink from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/app/navigation";
 import { projects } from "@/lib/portfolio";
@@ -15,14 +16,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return <>
     <Header />
     <main className="wrap case-page">
-      <a className="text-link" href="/#projects">Все проекты</a>
+      <SiteLink prefetch={false} className="text-link" href="/#projects">Все проекты</SiteLink>
       <p className="eyebrow">{project.kind}</p>
       <h1>{project.title}</h1>
       <p className="large-copy">{project.detail}</p>
       {project.image && <figure><img src={project.image} alt={project.imageAlt} /></figure>}
       <div className="case-actions">
         <a className="button" href={project.link}>Подробнее о проекте</a>
-        <a className="text-link" href="/#contact">Предложить сотрудничество</a>
+        <SiteLink prefetch={false} className="text-link" href="/#contact">Предложить сотрудничество</SiteLink>
       </div>
     </main>
     <Footer />

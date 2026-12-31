@@ -1,3 +1,4 @@
+import SiteLink from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "../../navigation";
 import { siteDocuments, type LegalSection } from "@/lib/site-documents";
@@ -21,7 +22,7 @@ export default async function DocumentPage({ params }: PageProps) {
   return <>
     <Header />
     <main className="wrap legal-page" id="content">
-      <a className="text-link" href="/dokumenty">Все документы</a>
+      <SiteLink prefetch={false} className="text-link" href="/dokumenty">Все документы</SiteLink>
       <h1>{document.title}</h1>
       <p className="large-copy">{document.intro}</p>
       {sections.map(({ id, heading, paragraphs }) => <section id={id} key={heading}>

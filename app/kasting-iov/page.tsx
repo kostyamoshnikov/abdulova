@@ -1,3 +1,4 @@
+import SiteLink from "next/link";
 import { CastingContent } from "../casting-content";
 import { Footer, Header } from "../navigation";
 import { casting, castingOpen } from "@/lib/casting";
@@ -15,8 +16,8 @@ export default async function CastingPage({ searchParams }: { searchParams: Prom
       <p className="eyebrow">ИОВ:материал</p>
       <h1>Приём анкет завершён</h1>
       <div className="case-actions">
-        <a className="outline-link" href="/proekty/iov">О спектакле</a>
-        <a className="text-link" href="/#afisha">Афиша</a>
+        <SiteLink prefetch={false} className="outline-link" href="/proekty/iov">О спектакле</SiteLink>
+        <SiteLink prefetch={false} className="text-link" href="/#afisha">Афиша</SiteLink>
       </div>
     </main>
     <Footer />

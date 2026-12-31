@@ -1,5 +1,6 @@
 "use client";
 
+import SiteLink from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -416,7 +417,7 @@ export function AdminWorkspace({initial,signOut}: {initial:AdminData;signOut:str
           onClick={()=>setMobile(!mobile)}>{mobile?<X size={22}/>:<Menu size={22}/>}</button>
       </div>
       <div className="ka-menu">{nav}
-        <footer><a href="/kabinet?view=manager">Программы и заявки</a><a href="/kabinet?view=visitor">Кабинет посетителя</a><small>При поддержке АЭЛИТА ПРОДАКШЕН</small><a href="/"><ArrowUpRight size={18}/>На сайт</a>
+        <footer><SiteLink prefetch={false} href="/kabinet?view=manager">Программы и заявки</SiteLink><SiteLink prefetch={false} href="/kabinet?view=visitor">Кабинет посетителя</SiteLink><small>При поддержке АЭЛИТА ПРОДАКШЕН</small><SiteLink prefetch={false} href="/"><ArrowUpRight size={18}/>На сайт</SiteLink>
           <a href={signOut} target="_top"><LogOut size={17}/>Выйти</a><p className="site-credit">Разработка — <a href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></p></footer>
       </div>
     </aside>

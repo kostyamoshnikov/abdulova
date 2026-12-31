@@ -39,7 +39,7 @@ async function gateway(o:Order,create:boolean){
   receipt:{customer:{email:o.email},items:[{description,quantity:'1.00',amount,vat_code:Number(s.YOOKASSA_VAT_CODE),payment_subject:'service',payment_mode:'full_prepayment'}]}
  }):undefined})
  if(!res.ok)throw Error('gateway')
- const p:any=await res.json()
+ const p=await res.json() as {id:string;test:boolean;status:string;paid:boolean;metadata?:{site:string;order:string;attempt:string};amount?:{currency:string;value:string};recipient?:{account_id:string};confirmation?:{confirmation_url:string}}
  if(!p.id||p.test!==false||(!create&&p.id!==o.invoice)||p.metadata?.site!==site||p.metadata?.order!==o.id||p.metadata?.attempt!==o.attempt||p.amount?.currency!=='RUB'||p.amount?.value!==amount.value||String(p.recipient?.account_id)!==s.YOOKASSA_SHOP_ID)throw Error('mismatch')
  return p
 }
@@ -68,7 +68,7 @@ export async function POST(req:Request){
  const u=await getChatGPTUser()
  if(!u)return fail('Войдите в кабинет',401)
  const admin=await manages(req)
- const b=await req.json() as any
+ const b=await req.json() as Record<string,unknown>
  const id=String(b.id||''),now=Date.now(),a=b.action
  const changed=async(sql:string,...args:(string|number)[])=>{
   const r=await db.prepare(sql).bind(...args).run()
@@ -101,7 +101,7 @@ export async function POST(req:Request){
  }
  if(a==='toggle')return await changed('UPDATE practice_programs SET active=1-active WHERE id=?',id)
  if(a==='offer'){
-  if(!Number.isSafeInteger(b.amount)||b.amount<100||b.amount>99999999)return fail('Проверьте цену.')
+  if(typeof b.amount!=='number'||!Number.isSafeInteger(b.amount)||b.amount<100||b.amount>99999999)return fail('Проверьте цену.')
   return await changed(`UPDATE practice_orders SET status='offer', amount=?,updated=? WHERE id=? AND status='request' AND
   (SELECT capacity FROM practice_programs WHERE id=practice_orders.program)>(SELECT COUNT(*) FROM practice_orders o WHERE o.program=practice_orders.program AND o.status IN ('offer','processing','paid'))`,b.amount,now,id)
  }

@@ -1,6 +1,6 @@
 'use client'
 import Connections from './Connections'
-import {useEffect,useState} from 'react'
+import {useEffect,useState,useCallback} from 'react'
 type Program={id:string;title:string;schedule:string;materials:string;free:number;active:number;capacity:number}
 type Order={id:string;email:string;status:string;amount:number|null;program:string}
 type Data={briefs:{id:string;email:string;topic:string;message:string;reply:string}[];programs:Program[];orders:Order[];admin:boolean;ready:boolean}
@@ -13,9 +13,9 @@ async function callPractice(visitor:boolean,body?:object){
  return v
 }
 export default function Cabinet({email,visitor=false}:{email:string;visitor?:boolean}){
- const api=(body?:object)=>callPractice(visitor,body)
+ const api=useCallback((body?:object)=>callPractice(visitor,body),[visitor])
  const [data,set]=useState<Data>(),[busy,lock]=useState(false),[note,say]=useState(''),[type,choose]=useState(0)
- async function act(body?:object,form?:HTMLFormElement){
+ const act=useCallback(async (body?:object,form?:HTMLFormElement)=>{
   lock(true);say('')
   try{
    if(body){
@@ -26,12 +26,15 @@ export default function Cabinet({email,visitor=false}:{email:string;visitor?:boo
    set(await api())
   }catch(e){say(e instanceof TypeError || e instanceof DOMException?'Не удалось связаться с кабинетом. Проверьте соединение и нажмите «Обновить».':e instanceof Error?e.message:'Обновите страницу.')}
   finally{lock(false)}
- }
+ },[api])
  useEffect(()=>{
+  const timer=window.setTimeout(()=>{
   const id=new URLSearchParams(location.search).get('order')
   if(id)history.replaceState(null,'',visitor?'/kabinet?view=visitor':'/kabinet')
   void act(id?{action:'check',id}:undefined)
- },[])
+  },0)
+  return ()=>window.clearTimeout(timer)
+ },[act,visitor])
  useEffect(()=>{
   if(!data)return
   function reveal(){
@@ -43,7 +46,7 @@ export default function Cabinet({email,visitor=false}:{email:string;visitor?:boo
   reveal()
   window.addEventListener('hashchange',reveal)
   return ()=>window.removeEventListener('hashchange',reveal)
- },[!!data])
+ },[data])
  const admin=data?.admin
  function row(o:Order){
   const mine=o.email===email

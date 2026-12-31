@@ -21,7 +21,7 @@ async function save(id:string,v:Record<string,string>){
 }
 async function tg(token:string,method:string,body:object={}){
  const r=await fetch('https://api.telegram.org/bot'+token+'/'+method,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(9000)})
- const x:any=await r.json()
+ const x=await r.json() as {ok:boolean;result:{username:string;url?:string;message_id?:number;web_app?:{url:string}}}
  if(!r.ok||!x.ok)throw Error('Telegram')
  return x.result
 }
@@ -38,7 +38,7 @@ export async function configure(r:Request){
   }
   return reply((valid(bot)?'Telegram · @'+bot.username:'Telegram не подключён')+' / '+(pay.YOOKASSA_SHOP_ID?'ЮKassa · '+pay.YOOKASSA_SHOP_ID:'ЮKassa не подключена'))
  }
- const b=await r.json() as any
+ const b=await r.json() as Record<string,unknown>
  if(b.kind==='bot'){
   const token=String(b.token).trim(),username=String(b.username).trim().replace(/^@/,'')
   if(!/^\d{5,16}:[a-zA-Z0-9_-]{30,80}$/.test(token))return reply('Проверьте токен BotFather.',400)
@@ -64,7 +64,7 @@ export async function configure(r:Request){
   const old=await read('pay')
   if(old.YOOKASSA_SHOP_ID&&shop!==old.YOOKASSA_SHOP_ID)return reply('Нельзя изменить магазин для существующих платежей.',409)
   const check=await fetch('https://api.yookassa.ru/v3/me',{headers:{Authorization:'Basic '+btoa(shop+':'+key)},redirect:'error',signal:AbortSignal.timeout(9000)})
-  const p:any=await check.json()
+  const p=await check.json() as Record<string,unknown>
   if(!check.ok||String(p.account_id)!==shop||p.test!==false||p.status!=='enabled'||p.fiscalization_enabled!==true)return reply('Магазин или выдача чеков не подтверждены. Проверьте подключение в ЮKassa.',400)
   await save('pay',{YOOKASSA_SHOP_ID:shop,YOOKASSA_SECRET_KEY:key,YOOKASSA_VAT_CODE:vat,YOOKASSA_LIVE_SITE:'abdulova'})
   return reply('Магазин подключён. Проверьте выдачу чека при первой оплате.')
@@ -133,7 +133,9 @@ export async function telegram(r:Request){
   if(!secret)return new Response(null,{status:403})
   const bot=await read('bot')
   if(!valid(bot)||bot.secret!==secret)return new Response(null,{status:403})
-  const u=await r.json() as any
+  type Sender={id:number;language_code?:string}
+  type Message={chat:{type:string;id:number};from:Sender;text:string;date:number;message_id:number;reply_to_message?:Message}
+  const u=await r.json() as {update_id:number;message:Message;callback_query?:{from:Sender;message:Message;id:string;data:string}}
   const cb=u.callback_query,m=cb?.message||u.message,chat=m?.chat
   const ok=()=>new Response('ok')
   if(!Number.isSafeInteger(u.update_id)||chat?.type!=='private'||!Number.isSafeInteger(chat.id)||(cb?.from||m.from)?.id!==chat.id)return ok()

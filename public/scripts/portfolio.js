@@ -1,10 +1,6 @@
 (() => {
   // katya-site/lib/portfolio.ts
   var photoBase = "/images/";
-  var photos = {
-    stage: photoBase + "katya-stage.webp",
-    portrait: photoBase + "katya-portrait.jpg"
-  };
   var projects = [
     {
       slug: "iov",

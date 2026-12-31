@@ -1,8 +1,9 @@
-const {chromium}=require('playwright-core');
-const assert=require('node:assert/strict');
 const host='katya-abdulova.ru', base='https://'+host;
 const api='https://katya-abdulova.devotedsnipe8.chatgpt.site/api/public-brief';
 (async()=>{
+ const {createRequire}=await import('node:module');
+ const {chromium}=createRequire(__filename)('playwright-core');
+ const {default:assert}=await import('node:assert/strict');
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true});
  try {
   for(const lang of ['ru','en']){

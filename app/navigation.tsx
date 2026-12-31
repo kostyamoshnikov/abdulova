@@ -1,3 +1,4 @@
+import SiteLink from "next/link";
 import { MobileNavigation } from "./mobile-navigation";
 
 const sections = [
@@ -9,7 +10,7 @@ const sections = [
 ];
 
 function Wordmark() {
-  return <a className="wordmark" href="/" aria-label="Катя Абдулова, главная"><span>Катя</span><span>Абдулова</span></a>;
+  return <SiteLink prefetch={false} className="wordmark" href="/" aria-label="Катя Абдулова, главная"><span>Катя</span><span>Абдулова</span></SiteLink>;
 }
 
 export function Header() {
