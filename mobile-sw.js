@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='pwa-abdulova-5',FAMILY=CACHE.slice(0,CACHE.lastIndexOf('-')+1);
+const CACHE='pwa-abdulova-6',FAMILY=CACHE.slice(0,CACHE.lastIndexOf('-')+1);
 const pages=new Set(["/", "/en/"]);
 const fixed=['/page-reader.js','/legal.html','/legal-en.html','/pwa-192.png','/pwa-512.png','/app.webmanifest','/mobile-register.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
